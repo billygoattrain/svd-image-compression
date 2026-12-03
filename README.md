@@ -1,38 +1,60 @@
 # How Much of a Photo Can You Throw Away? — SVD Image Compression
 
-![Original and three compressed examples](figures/hero.png)
+![Original camera image and three SVD approximations](figures/hero.png)
 
-**Project status:** Five notebooks, shared Python functions, generated figures, and a personal photograph are included. Milestones 1–3 have been tested in Colab; the latest updates to Milestones 3–4 should be rerun and saved with outputs before submission.
+**A 512 × 512 camera image can be represented with 12.18× fewer SVD factor values at 9.88% relative error; turning simple stripes by only 5° increases the terms needed for 5% error from 1 to 69.**
 
-## Question
-How does the SVD rank affect quality and mathematical storage savings? Why are some patterns compressible at far lower rank than others?
+## The question
 
-## Idea
-A grayscale image is a matrix $A$ of intensities, and SVD represents it as $A=U\Sigma V^T$. A rank-$k$ approximation retains the first $k$ singular values and vectors. It stores $k(m+n+1)$ floating-point numbers rather than $mn$ original values.
+How much visual detail can we preserve while storing fewer matrix values? Why do some patterns require far fewer singular components than others? We explored this using photographs, printed text, and artificially constructed image patterns.
+
+## The idea
+
+A grayscale image is a matrix of pixel intensities. Singular value decomposition writes it as a sum of rank-one pieces:
+
+$$A = \sigma_1 u_1v_1^T + \sigma_2 u_2v_2^T + \cdots.$$
+
+Keeping only the first `k` pieces gives a rank-`k` approximation, storing `k(m+n+1)` numerical values instead of `mn`. The Eckart–Young theorem guarantees the smallest Frobenius error among rank-`k` approximations. These are **value-count ratios**, not measured PNG/JPEG file-size ratios.
 
 ## Results
 
-- **Storage vs. quality:** For the 512×512 camera image, rank 21 achieves approximately 9.88% relative Frobenius error with 12.18× theoretical count-based compression; for my 800×600 photograph, rank 17 reaches about 9.92% error with 20.15× theoretical compression. I would share rank 34 of my photograph instead, because its approximately 7.39% error and 10.08× theoretical compression offer a sharper result.
-- **Which images SVD likes:** Tilting a 256×256 striped image by just 5° raises the number of SVD terms needed for 5% relative error from 1 to 69, multiplying idealized factor storage by 69 even though the image still consists of stripes. Horizontal stripes and the checkerboard have few independent row patterns; random noise and tilted patterns generally require more terms.
+**1. Storage versus quality.** The sample camera image reached **9.88% relative error at k=21**, using **12.18× fewer theoretical factor values**. My 800 × 600 photograph reached the 10% error target at **k=17 (20.15× fewer values)**, but **k=34 (about 7.39% error, 10.08×)** is a clearer choice when facial and background detail matter.
 
-![Camera and text error versus compression ratio](figures/error_vs_ratio.png)
-![Same stripes at different angles](figures/angles.png)
+![Camera and text reconstruction error versus rank and theoretical compression](figures/error_vs_ratio.png)
 
-Theoretical ratios compare stored **numbers** rather than physical compressed file sizes. The figure files can be regenerated using `python scripts/build_figures.py`.
+**2. Which images SVD likes.** For a 256 × 256 stripe pattern, a **5° tilt changed the rank needed for 5% relative error from 1 to 69**. Straight stripes and checkerboards have repeated row patterns and compress readily; tilted lines, circular edges, and random noise are harder to represent with only a few rank-one terms.
 
-### Limitations
-The number-of-values ratio ignores numeric data types, file headers, and actual compression formats (such as JPEG). For float64 SVD factors versus uint8 pixels, actual byte savings may be much smaller. Frobenius error also does not directly measure text legibility or important facial details.
+![Required rank versus stripe angle](figures/angles.png)
 
-## Run instructions
-Open any notebook directly from GitHub in Colab, run its setup cell to clone or update the repository in `/content/svd-image-compression`, then use **Runtime → Restart session and run all**. To run locally, install `pip install -r requirements.txt` in the repository root and start Jupyter. To regenerate the committed figures, run `python scripts/build_figures.py` from the project root.
+## Limitations
 
-## Data
-Camera, astronaut, and text samples come from scikit-image (`skimage.data`). A personal photograph is included at `data/my_photo.png` and credited in `data/README.md`.
+The theoretical ratio only counts stored numerical entries; actual file bytes depend on the numerical data type, metadata, and the format. A low Frobenius error does not guarantee readable text or preserved facial features, so visual comparisons are essential.
 
-## AI assistance disclosure
-An AI assistant generated an initial editable set of Python notebooks and repository files from the course milestone handouts. The student is responsible for running, verifying, revising, and explaining the calculations and results.
+## How to run it
 
-## References
-Eckart, C., and Young, G. (1936), *The approximation of one matrix by another of lower rank*, Psychometrika 1, 211–218.
+All five notebooks are in `notebooks/`. Open the links below in Google Colab and select **Runtime → Restart session and run all**. Each notebook loads this public repository without requiring an interactive upload.
 
-MATH 344L — University of South Carolina — Fall 2026.
+| Notebook | Open in Colab |
+|---|---|
+| 01 — Images as matrices | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billygoattrain/svd-image-compression/blob/main/notebooks/01_image_as_matrix.ipynb) |
+| 02 — SVD approximation | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billygoattrain/svd-image-compression/blob/main/notebooks/02_svd_approximation.ipynb) |
+| 03 — Measuring compression | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billygoattrain/svd-image-compression/blob/main/notebooks/03_measuring_compression.ipynb) |
+| 04 — Which images compress well? | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billygoattrain/svd-image-compression/blob/main/notebooks/04_which_images.ipynb) |
+| 05 — Hero figure | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billygoattrain/svd-image-compression/blob/main/notebooks/05_hero_figure.ipynb) |
+
+For local use, install `pip install -r requirements.txt` from the repository root, then open the notebooks using Jupyter. The six reusable functions are in `src/compress.py`. Figures can be regenerated from the repository root with `python scripts/build_figures.py`.
+
+## Data and references
+
+- Camera, astronaut, and printed text images: `skimage.data` (scikit-image sample data; see project/package licensing).
+- `data/my_photo.png`: personal photograph supplied by the student, converted to grayscale. The date was not specified; see `data/README.md`.
+- Eckart, C., and Young, G. (1936), *The approximation of one matrix by another of lower rank*, *Psychometrika* 1, 211–218.
+- MATH 344L, University of South Carolina, Fall 2026.
+
+## Use of AI tools
+
+ChatGPT assisted with developing initial notebooks, Python utilities, calculations, written explanation drafts, GitHub repository organization, and code reviews against the course handouts. The student ran and reviewed notebook outputs in Google Colab and is responsible for understanding, checking, and submitting the work.
+
+## About
+
+Izaiyah Gleaton — MATH 344L: Applied Linear Algebra Lab, University of South Carolina, Fall 2026.
