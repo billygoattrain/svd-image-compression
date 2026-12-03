@@ -58,3 +58,21 @@ fig.savefig(FIGURES / "angles.png", dpi=150)
 plt.close(fig)
 print("Figure paths:", FIGURES / "error_vs_ratio.png", FIGURES / "angles.png")
 print("Stripe ranks for angles 0, 5, 45, 90:", needed[0], needed[1], needed[9], needed[-1])
+
+# Milestone 5: the three reconstructed camera images plus the original
+from compress import rank_k_approx, rel_error
+height, width = A.shape
+fig, axes = plt.subplots(1, 4, figsize=(15, 4))
+for ax, k in zip(axes[:3], (5, 20, 50)):
+    reconstructed = np.clip(rank_k_approx(A, k), 0, 255)
+    ax.imshow(reconstructed, cmap="gray", vmin=0, vmax=255)
+    ax.set_title(f"k={k}: {compression_ratio(height,width,k):.1f}x; {100*rel_error(A,reconstructed):.1f}% error")
+    ax.axis("off")
+axes[3].imshow(A, cmap="gray", vmin=0, vmax=255)
+axes[3].set_title("Original")
+axes[3].axis("off")
+plt.suptitle("Compressing a 512 x 512 camera image with SVD")
+plt.tight_layout()
+fig.savefig(FIGURES / "hero.png", dpi=150)
+plt.close(fig)
+print("Hero figure:", FIGURES / "hero.png")
